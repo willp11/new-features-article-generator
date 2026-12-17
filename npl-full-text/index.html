@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search, read and question the full text of non-patent literature | Clerq</title>
+  <meta name="description" content="Clerq now holds the full text of around 17m non-patent literature documents, so prior-art searchers can run keyword and natural language searches over the body, read it in a new Body tab and ask Clerq about it.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Bureau Serif and Bureau Sans are the site's licensed fonts; these are the closest free stand-ins. -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Newsreader:opsz,wght@6..72,300&family=Roboto+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --plum: #2d0e2e;
+      --plum-muted: #634a64;
+      --plum-70: rgba(45, 14, 46, .7);
+      --plum-10: rgba(45, 14, 46, .1);
+      --line: #e5e0e5;
+      --nav-bg: #f9f7f9;
+      --pink: #ff83ad;
+      --orange: #ff6e00;
+      --violet: #d674ef;
+      --button: radial-gradient(circle at 50% 350%, var(--pink), var(--orange) 51%, var(--violet));
+      --serif: "Bureau Serif", Newsreader, "Times New Roman", serif;
+      --sans: "Bureau Sans", Inter, Arial, sans-serif;
+      --mono: "Roboto Mono", ui-monospace, monospace;
+      --frame: min(1312px, 100% - 2 * clamp(8px, 4vw, 64px));
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--plum);
+      background: #fff;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    .frame { width: var(--frame); margin: 0 auto; border-inline: 1px solid var(--line); }
+    .lines {
+      height: 115px;
+      background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 8px);
+      border-block: 1px solid var(--line);
+    }
+
+    .nav { position: sticky; top: 0; z-index: 10; background: var(--nav-bg); border-bottom: 1px solid var(--line); }
+    .nav .frame { height: 74px; display: flex; align-items: center; gap: 40px; padding: 0 40px; border-color: transparent; }
+    .logo { display: flex; align-items: center; height: 32px; text-decoration: none; }
+    .logo img { height: 32px; width: auto; }
+    .nav ul { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
+    .nav ul a, .nav .login { font-family: var(--mono); font-size: 14px; text-transform: uppercase; text-decoration: none; }
+    .nav .right { margin-left: auto; display: flex; align-items: center; gap: 24px; }
+    .button {
+      display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 24px;
+      border-radius: 8px; background: var(--button); color: #fff; font-size: 18px; text-decoration: none;
+    }
+
+    .hero { text-align: center; padding: 72px 40px 80px; }
+    .date { font-family: var(--mono); font-size: 16px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--plum-muted); }
+    h1 {
+      font-family: var(--serif); font-weight: 300; font-size: clamp(36px, 4.4vw, 52px); line-height: 1;
+      letter-spacing: -0.03em; max-width: 952px; margin: 24px auto 40px; text-wrap: balance;
+    }
+    .author { color: var(--plum-70); font-size: 16px; line-height: 1.5; }
+
+    .media { padding: 64px clamp(16px, 5vw, 64px); }
+    .media video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--plum-10); }
+
+    article { max-width: 944px; margin: 0 auto; padding: 72px 40px 96px; text-wrap: pretty; }
+    article p { margin: 0 0 24px; }
+    article h2, article h3 { font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.3; margin: 48px 0 24px; }
+    article h3 { font-size: 22px; margin: 32px 0 16px; }
+    article ul, article ol { padding-left: 1.2em; margin: 0 0 24px; }
+    article li { margin: 0 0 8px; }
+    article img { display: block; max-width: 100%; height: auto; margin: 40px auto; }
+    article blockquote { margin: 32px 0; padding-left: 24px; border-left: 2px solid var(--pink); font-family: var(--serif); font-size: 24px; line-height: 1.4; }
+    article code { font-family: var(--mono); font-size: .85em; background: var(--nav-bg); padding: 2px 6px; border-radius: 4px; }
+
+    .cta { background: radial-gradient(120% 140% at 50% 120%, var(--orange), var(--pink) 55%, var(--violet)); }
+    .cta .frame {
+      border-color: rgba(45, 14, 46, .2); padding: 64px clamp(16px, 8vw, 128px) 128px;
+      background:
+        linear-gradient(to right, rgba(45, 14, 46, .2) 1px, transparent 1px) 0 0 / calc(100% / 11) 100%,
+        linear-gradient(rgba(45, 14, 46, .2) 1px, transparent 1px) 0 0 / 100% calc(100% / 6);
+    }
+    .cta .card { background: var(--plum); color: #fff; text-align: center; padding: 104px 40px 112px; }
+    .cta h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(36px, 4.4vw, 52px); line-height: 1; letter-spacing: -0.03em; margin: 0 auto 40px; max-width: 560px; }
+
+    footer { background: var(--plum); color: #fff; }
+    footer .frame { border-color: rgba(255, 255, 255, .24); }
+    footer .lines { background: repeating-linear-gradient(to right, rgba(255, 255, 255, .24) 0 1px, transparent 1px 8px); border-color: rgba(255, 255, 255, .24); }
+    footer .about { padding: 56px 48px; max-width: 360px; font-size: 16px; line-height: 1.6; }
+    footer .about img { height: 32px; margin-bottom: 24px; filter: brightness(0) invert(1); }
+    footer .copy { text-align: center; padding: 24px; font-size: 14px; color: rgba(255, 255, 255, .8); border-top: 1px solid rgba(255, 255, 255, .24); }
+
+    @media (max-width: 900px) {
+      .nav ul, .nav .login { display: none; }
+      .nav .frame { padding: 0 16px; }
+      .hero, article { padding-inline: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="frame">
+      <a class="logo" href="#"><img src="https://cdn.prod.website-files.com/6a3527e9bbd65884b52a9c28/6a465ba14a18baae3c1e0ec7_clerq-logo.svg" alt="Clerq"></a>
+      <ul>
+        <li><a href="#">Products</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Resources</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+      <div class="right">
+        <a class="login" href="#">Login</a>
+        <a class="button" href="#">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="frame hero">
+      <div class="date">17 December 2026</div>
+      <h1>Search, read and question the full text of non-patent literature</h1>
+      <div class="author">The Clerq team</div>
+    </section>
+    <div class="frame lines"></div>
+    <section class="frame media">
+      <video src="demo.mp4" controls autoplay muted loop playsinline></video>
+    </section>
+    <div class="frame lines"></div>
+    <section class="frame">
+      <article>
+<p>Much of the prior art that matters is in journal articles, conference papers, books and theses, and the detail that matters is rarely in the abstract. Until now, a search over non-patent literature could only see titles and abstracts, so a method buried in section 3 of a paper stayed out of reach. Clerq now holds the full text of around 17m non-patent literature documents. You can search it, read it without leaving Clerq and ask questions about it.</p>
+<h2>How it works</h2>
+<ol>
+<li><strong>See what&#39;s covered.</strong> Open the data coverage page and switch to <strong>Non-Patent Literature</strong>. For each document type, the table shows how many documents have full text and how many have an abstract or title only.</li>
+<li><strong>Search the body.</strong> Natural language and keyword searches now run over the full text. To match a keyword only in the body of a document, use the <code>DESCRIPTION</code> field, for example <code>DESCRIPTION = (&quot;battery&quot;)</code>. It&#39;s the same field you use for patent descriptions, so one keyword query works across both patent and literature results.</li>
+<li><strong>Open the new Body tab.</strong> Select a result in the <strong>Literature</strong> tab and switch to <strong>Body</strong> to read the full text. Your keywords are highlighted throughout, with a count of matches and controls to step from one match to the next.</li>
+<li><strong>Ask Clerq.</strong> Open the <strong>Ask Clerq</strong> tab and ask about the text, such as &quot;Summarise the section 1. Introduction&quot;. The answer is drawn from the body of the document.</li>
+</ol>
+<p><span class="crop" style="display:block;position:relative;overflow:hidden;aspect-ratio:800/450;margin:40px auto"><img src="shots/05-body.png" alt="The Body tab, with every match for &quot;battery&quot; highlighted" style="position:absolute;max-width:none;height:auto;margin:0;width:240%;left:-140%;top:-28.8889%"></span></p>
+<p>Ask Clerq reads up to the first 20,000 tokens of the Body section, the same limit that applies to patent descriptions.</p>
+<p><span class="crop" style="display:block;position:relative;overflow:hidden;aspect-ratio:800/450;margin:40px auto"><img src="shots/07-answer.png" alt="Ask Clerq summarising a section of the full text" style="position:absolute;max-width:none;height:auto;margin:0;width:240%;left:-140%;top:-28.8889%"></span></p>
+<h2>Why it matters</h2>
+<p>Full text helps anyone whose search can&#39;t stop at patents. Patent searchers looking for prior art can find disclosures that appear only in the body of a paper. Technical teams surveying a field can confirm what a paper actually describes without opening it at the publisher&#39;s site. Analysts reviewing a long result list can ask Clerq to summarise a section and decide quickly whether a document deserves a closer read.</p>
+<p>Because <code>DESCRIPTION</code> covers patent descriptions and literature bodies alike, you don&#39;t need to write and maintain separate queries for each source. One query, run once, now reaches the full text of both.</p>
+<h2>Get started</h2>
+<p>Full text for non-patent literature is available now in Search. Run a natural language or keyword search, switch to the <strong>Literature</strong> tab and open any result to find the <strong>Body</strong> tab. To see which document types have full text, open the data coverage page and choose <strong>Non-Patent Literature</strong>.</p>
+
+      </article>
+    </section>
+    <section class="cta">
+      <div class="frame">
+        <div class="card">
+          <h2>Book a demo and see Clerq in action.</h2>
+          <a class="button" href="#">Book a Demo →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="frame lines"></div>
+    <div class="frame">
+      <div class="about">
+        <img src="https://cdn.prod.website-files.com/6a3527e9bbd65884b52a9c28/6a465ba14a18baae3c1e0ec7_clerq-logo.svg" alt="Clerq">
+        <div>The AI clerk for patent professionals. Built on NLPatent, the model that understands patents.</div>
+      </div>
+    </div>
+    <div class="frame lines"></div>
+    <div class="frame copy">© 2026 Clerq. All rights reserved.</div>
+  </footer>
+</body>
+</html>
