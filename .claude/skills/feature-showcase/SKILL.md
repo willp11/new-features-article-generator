@@ -14,6 +14,16 @@ Turn one Slack post into `out/<slug>/index.html`: a marketing article with an em
 - The Playwright MCP tools (`mcp__playwright__*`) come from `.mcp.json` in the folder Claude was started in. This repo has one, and so does `/Users/will/projects`. If the tools are missing, ask the user to restart Claude in this repo.
 - Never post, reply, react or send anything in Slack. Read only.
 
+## Unattended runs
+
+When the prompt says you're running unattended (the GitHub Actions workflow in `.github/workflows/showcase.yml`), nobody can answer you, and these rules replace the ones above and below where they differ:
+
+- There is no Slack access. The workflow has already saved the post to `slack-inbox/thread.json` (post text, thread replies, permalink) and its images to `slack-inbox/1.png`, `2.png` and so on. Read those for the brief and copy the images to `out/<slug>/slack/`. Don't try to post to Slack: the workflow sends the result.
+- Wherever this skill says to ask the user, or you would otherwise stop, write `slack-inbox/blocked.md` instead: one to three plain sentences for the person who asked, saying what's missing and what would unblock it. Then stop. Cases include a post that doesn't say what the feature does, a staging sign-in page (the saved session has expired), and a feature you can't find on staging.
+- Never do anything destructive or outward-facing on staging. Find another way to show the feature, or write `blocked.md`.
+- The browser runs headless. Everything else, including the verify stage, works as normal.
+- When the page is built, write the slug, and nothing else, to `slack-inbox/slug`. Then write `out/<slug>/run-notes.md`: per stage, what needed retries or workarounds and where you had to guess. People read it to improve this skill.
+
 ## 1. Brief → `out/<slug>/brief.json`
 
 A Slack link looks like `https://<workspace>.slack.com/archives/C0123ABCD/p1734400000123456`.

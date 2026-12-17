@@ -1,0 +1,12 @@
+# Deploy: cd relay && npx wrangler deploy
+# Secrets: npx wrangler secret put SLACK_SIGNING_SECRET  (and GITHUB_TOKEN)
+name = "feature-showcase-relay"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_REPO = "NLPatent/new-features-article-generator"
+CHANNEL_ID = "C06UEP7PWCC"
+TRIGGER_EMOJI = "clapper"
+# Comma-separated Slack user IDs; empty lets anyone in the channel start a run.
+ALLOWED_USERS = ""

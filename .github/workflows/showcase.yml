@@ -1,0 +1,181 @@
+name: Feature showcase
+
+# Runs the feature-showcase skill for one #new-features post and publishes the page to the
+# gh-pages branch. The Slack relay (relay/) starts it with a repository_dispatch when someone
+# reacts to a post; run it by hand from the Actions tab with a message link to test.
+on:
+  repository_dispatch:
+    types: [showcase]
+  workflow_dispatch:
+    inputs:
+      slack_url:
+        description: Link to the #new-features post
+        required: true
+      notify:
+        description: Slack user ID to DM the result to (optional)
+        required: false
+
+permissions:
+  contents: write # push to gh-pages
+  pages: read # look up the Pages URL
+
+concurrency:
+  group: showcase-${{ github.event.client_payload.ts || github.event.inputs.slack_url }}
+  cancel-in-progress: false
+
+jobs:
+  showcase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NOTIFY: ${{ github.event.client_payload.user || github.event.inputs.notify }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Fetch the Slack post
+        id: slack
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_URL: ${{ github.event.inputs.slack_url }}
+          CHANNEL: ${{ github.event.client_payload.channel }}
+          TS: ${{ github.event.client_payload.ts }}
+        run: |
+          if [ -n "$SLACK_URL" ]; then
+            pnpm fetch-slack "$SLACK_URL"
+          else
+            pnpm fetch-slack --channel "$CHANNEL" --ts "$TS"
+          fi
+
+      - name: Tell the requester it has started
+        if: steps.slack.outputs.skip == 'false' && env.NOTIFY != ''
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          PERMALINK: ${{ steps.slack.outputs.permalink }}
+        run: pnpm notify-slack "$NOTIFY" "Making a showcase for <$PERMALINK|this post>. It takes about 15 minutes. <$RUN_URL|Follow the run>"
+
+      - name: Install Chromium for capture scripts
+        if: steps.slack.outputs.skip == 'false'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Set up the staging session
+        if: steps.slack.outputs.skip == 'false'
+        env:
+          STAGING_AUTH_STATE: ${{ secrets.STAGING_AUTH_STATE }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: |
+          mkdir -p .auth
+          printf '%s' "$STAGING_AUTH_STATE" > .auth/staging.json
+          printf 'STAGING_URL=%s\n' "$STAGING_URL" > .env
+
+      - name: Install Claude Code
+        if: steps.slack.outputs.skip == 'false'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the feature-showcase skill
+        if: steps.slack.outputs.skip == 'false'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'opus' }}
+          PERMALINK: ${{ steps.slack.outputs.permalink }}
+        run: |
+          prompt=$(cat .github/showcase/prompt.md)
+          prompt=${prompt//\{\{SLACK_URL\}\}/$PERMALINK}
+          claude -p "$prompt" \
+            --model "$CLAUDE_MODEL" \
+            --mcp-config .github/showcase/mcp.json --strict-mcp-config \
+            --allowedTools "Bash Read Write Edit Glob Grep Skill mcp__playwright" \
+            --output-format stream-json --verbose > claude-log.jsonl
+
+      - name: Check the result
+        id: result
+        if: steps.slack.outputs.skip == 'false'
+        run: |
+          slug=$(tr -d '[:space:]' < slack-inbox/slug 2>/dev/null || true)
+          if [ -f slack-inbox/blocked.md ]; then
+            echo "status=blocked" >> "$GITHUB_OUTPUT"
+          elif [[ "$slug" =~ ^[a-z0-9-]+$ ]] && [ -f "out/$slug/index.html" ] && [ -f "out/$slug/demo.mp4" ]; then
+            echo "status=ok" >> "$GITHUB_OUTPUT"
+            echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to gh-pages
+        id: publish
+        if: steps.result.outputs.status == 'ok'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.result.outputs.slug }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" gh-pages > /dev/null; then
+            git clone --depth 1 --branch gh-pages "$remote" pages
+          else
+            git init -b gh-pages pages
+            git -C pages remote add origin "$remote"
+          fi
+          rm -rf "pages/$SLUG"
+          mkdir -p "pages/$SLUG"
+          cp "out/$SLUG/index.html" "out/$SLUG/demo.mp4" "pages/$SLUG/"
+          cp -r "out/$SLUG/shots" "pages/$SLUG/"
+          touch pages/.nojekyll
+          git -C pages add -A
+          if ! git -C pages diff --cached --quiet; then
+            git -C pages -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Publish $SLUG"
+            git -C pages push origin gh-pages
+          fi
+          base=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2> /dev/null || true)
+          if [ -n "$base" ]; then echo "url=${base%/}/$SLUG/" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Send the result
+        if: always() && steps.slack.outputs.skip == 'false' && env.NOTIFY != ''
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          PERMALINK: ${{ steps.slack.outputs.permalink }}
+          STATUS: ${{ steps.result.outputs.status }}
+          PUBLISHED: ${{ steps.publish.outcome }}
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          post="<$PERMALINK|this post>"
+          if [ "$STATUS" = "ok" ] && [ "$PUBLISHED" = "success" ] && [ -n "$URL" ]; then
+            text="Your showcase for $post is ready to review: $URL"
+          elif [ "$STATUS" = "ok" ] && [ "$PUBLISHED" = "success" ]; then
+            text="Your showcase for $post is on the gh-pages branch, but GitHub Pages isn't turned on for the repo yet (Settings > Pages > Deploy from a branch > gh-pages)."
+          elif [ "$STATUS" = "blocked" ]; then
+            text="I couldn't make a showcase for $post: $(cat slack-inbox/blocked.md)"
+          else
+            text="The showcase run for $post failed. <$RUN_URL|Logs and files>"
+          fi
+          pnpm notify-slack "$NOTIFY" "$text"
+
+      - name: Keep the run's files
+        if: always() && steps.slack.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-${{ github.run_id }}
+          path: |
+            out/
+            slack-inbox/
+            claude-log.jsonl
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Fail the run if the showcase failed
+        if: steps.result.outputs.status == 'failed' || (steps.result.outputs.status == 'ok' && steps.publish.outcome != 'success')
+        run: exit 1

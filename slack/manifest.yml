@@ -1,0 +1,20 @@
+# Create the app at https://api.slack.com/apps > Create New App > From a manifest.
+# Events are switched on afterwards, once the relay is deployed: see "Setup" in the README.
+display_information:
+  name: Feature Showcase
+  description: Turns a #new-features post into an article page with a demo video.
+features:
+  bot_user:
+    display_name: Feature Showcase
+    always_online: false
+oauth_config:
+  scopes:
+    bot:
+      - channels:history # read the post and its thread
+      - reactions:read # receive reaction_added
+      - files:read # download the post's images
+      - chat:write # DM the person who reacted
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
