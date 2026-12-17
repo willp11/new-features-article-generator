@@ -25,7 +25,6 @@ for (const key of ["title", "summary", "date"]) {
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const date = new Date(data.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-const tags: string[] = Array.isArray(data.tags) ? data.tags : [];
 const video = String(data.video ?? "demo.mp4");
 if (!existsSync(join(dir, video))) console.warn(`Warning: ${video} is not in ${dir} yet`);
 
@@ -34,12 +33,11 @@ const values: Record<string, string> = {
   title: escape(String(data.title)),
   summary: escape(String(data.summary)),
   date: escape(date),
-  tags: tags.map((t) => `<li>${escape(String(t))}</li>`).join(""),
+  author: escape(String(data.author ?? `The ${theme.brandName} team`)),
+  year: String(new Date().getFullYear()),
+  logo: escape(theme.logoUrl),
   video: escape(video),
   body: await marked.parse(content),
-  accent: theme.accent,
-  backgroundFrom: theme.backgroundFrom,
-  backgroundTo: theme.backgroundTo,
 };
 
 const template = await readFile("page/template.html", "utf8");

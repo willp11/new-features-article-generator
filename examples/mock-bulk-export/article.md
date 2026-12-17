@@ -2,7 +2,6 @@
 title: Export every search result in one click
 summary: Bulk export turns a full results list into a CSV or Excel file, so you can share and analyse a search without copying rows by hand.
 date: 2026-12-17
-tags: [Search]
 video: demo.mp4
 ---
 

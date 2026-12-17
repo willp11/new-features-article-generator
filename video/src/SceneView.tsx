@@ -1,3 +1,4 @@
+import { theme } from "./theme";
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Caption } from "./Caption";
 import { Cursor } from "./Cursor";
@@ -76,17 +77,17 @@ export const SceneView = ({
           top,
           width: FRAME_WIDTH,
           height: contentHeight + TOOLBAR,
-          borderRadius: 16,
+          borderRadius: 12,
           overflow: "hidden",
           background: "#ffffff",
-          boxShadow: "0 40px 120px rgba(0, 0, 0, 0.45)",
+          boxShadow: "0 40px 120px rgba(45, 14, 46, 0.45)",
         }}
       >
-        <div style={{ height: TOOLBAR, background: "#eef1f6", display: "flex", alignItems: "center", gap: 8, paddingLeft: 18 }}>
-          {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+        <div style={{ height: TOOLBAR, background: theme.navBackground, borderBottom: `1px solid ${theme.line}`, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 8, paddingLeft: 18 }}>
+          {[theme.pink, theme.orange, theme.violet].map((c) => (
             <div key={c} style={{ width: 13, height: 13, borderRadius: 999, background: c }} />
           ))}
-          <div style={{ marginLeft: 24, width: 520, height: 24, borderRadius: 6, background: "#ffffff" }} />
+          <div style={{ marginLeft: 24, width: 520, height: 24, borderRadius: 6, background: "#ffffff", border: `1px solid ${theme.line}` }} />
         </div>
         <div style={{ position: "relative", width: FRAME_WIDTH, height: contentHeight, overflow: "hidden" }}>
           <Img

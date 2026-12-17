@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { featureDemoSchema } from "../video/src/schema.ts";
-import { SCENE_TIMING, sceneStarts } from "../video/src/timing.ts";
+import { INTRO_FRAMES, SCENE_TIMING, sceneStarts } from "../video/src/timing.ts";
 
 const [slug, ...flags] = process.argv.slice(2);
 if (!slug) {
@@ -34,10 +34,18 @@ const composition = await selectComposition({ serveUrl, id: "FeatureDemo", input
 if (flags.includes("--stills")) {
   await mkdir(join(dir, "stills"), { recursive: true });
   const starts = sceneStarts(props);
-  for (const [i, scene] of props.scenes.entries()) {
-    // After the zoom, cursor move and click have played out.
-    const frame = starts[i] + Math.min(scene.durationInFrames - 1, SCENE_TIMING.click + 12);
-    const output = join(dir, "stills", `scene-${String(i + 1).padStart(2, "0")}.png`);
+  const stills: [string, number][] = [
+    // Once the intro has settled, before it fades out.
+    ["intro", INTRO_FRAMES - 15],
+    ...props.scenes.map((scene, i): [string, number] => [
+      `scene-${String(i + 1).padStart(2, "0")}`,
+      // After the zoom, cursor move and click have played out.
+      starts[i] + Math.min(scene.durationInFrames - 1, SCENE_TIMING.click + 12),
+    ]),
+    ["outro", composition.durationInFrames - 1],
+  ];
+  for (const [name, frame] of stills) {
+    const output = join(dir, "stills", `${name}.png`);
     await renderStill({ composition, serveUrl, output, frame, inputProps: props });
     console.log(`Wrote ${output}`);
   }

@@ -1,5 +1,6 @@
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { theme } from "./theme";
+import { Card } from "./Card";
+import { buttonGradient, theme } from "./theme";
 
 export const Outro = ({ cta, url }: { cta: string; url?: string }) => {
   const frame = useCurrentFrame();
@@ -8,11 +9,26 @@ export const Outro = ({ cta, url }: { cta: string; url?: string }) => {
 
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-      <div style={{ opacity: enter, transform: `scale(${0.92 + enter * 0.08})`, textAlign: "center" }}>
-        <div style={{ color: theme.text, fontSize: 96, fontWeight: 800, letterSpacing: -1 }}>{cta}</div>
-        {url ? <div style={{ color: theme.accent, fontSize: 44, marginTop: 28, fontWeight: 600 }}>{url}</div> : null}
-        <div style={{ color: theme.mutedText, fontSize: 36, marginTop: 48, fontWeight: 700 }}>{theme.brandName}</div>
-      </div>
+      <Card style={{ opacity: enter, transform: `scale(${0.94 + enter * 0.06})` }}>
+        <div style={{ fontFamily: theme.serif, fontWeight: 300, fontSize: 104, lineHeight: 1.05, letterSpacing: "-0.03em" }}>{cta}</div>
+        {url ? (
+          <div
+            style={{
+              display: "inline-block",
+              marginTop: 56,
+              padding: "20px 44px",
+              borderRadius: 14,
+              background: buttonGradient,
+              fontSize: 40,
+            }}
+          >
+            {url} →
+          </div>
+        ) : null}
+        <div style={{ fontFamily: theme.mono, fontSize: 30, letterSpacing: 3.4, textTransform: "uppercase", color: theme.mutedText, marginTop: 64 }}>
+          {theme.brandName}
+        </div>
+      </Card>
     </AbsoluteFill>
   );
 };

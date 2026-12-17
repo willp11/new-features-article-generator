@@ -12,13 +12,13 @@ export const Caption = ({ text, startFrame }: { text: string; startFrame: number
         style={{
           opacity: enter,
           transform: `translateY(${(1 - enter) * 24}px)`,
-          padding: "18px 36px",
-          borderRadius: 18,
+          padding: "20px 40px",
+          borderRadius: 12,
           background: theme.captionBackground,
           color: theme.text,
           fontSize: 44,
-          fontWeight: 600,
-          boxShadow: "0 12px 40px rgba(0, 0, 0, 0.35)",
+          fontWeight: 400,
+          boxShadow: "0 12px 40px rgba(45, 14, 46, 0.4)",
         }}
       >
         {text}

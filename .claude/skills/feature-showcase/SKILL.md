@@ -87,7 +87,7 @@ Map `manifest.json` to `props.json`. The schema is `video/src/schema.ts`.
   - `durationInFrames`: 105 (3.5 s) for scenes with a click, 75–90 for scenes without. At 30fps the whole video should be 30–45 s.
 - `outro.cta`: for example "Available now in Search".
 
-Run `pnpm render <slug> --stills`. It writes one still per scene, taken after the click, to `stills/`. Open each still and check:
+Run `pnpm render <slug> --stills`. It writes `stills/intro.png`, one still per scene taken after the click, and `stills/outro.png`. Check that the title and CTA fit on their cards, then open each scene still and check:
 
 - The caption doesn't cover the focus element. Captions sit in the bottom ~200px of the frame. If one does, shift the zoom region down so the focus sits higher.
 - The cursor lands on the element.
@@ -102,10 +102,11 @@ Then run `pnpm render <slug>` to write `demo.mp4`.
 title: Export every search result in one click
 summary: One sentence on what the feature does and who it is for.
 date: 2026-12-17
-tags: [Search]
 video: demo.mp4
 ---
 ```
+
+The page shows the date, title and a byline. Add `author: <name>` only if the user names one; it defaults to "The Clerq team". `summary` goes in the page's meta description, not on the page.
 
 Body, 300–500 words, in this structure:
 

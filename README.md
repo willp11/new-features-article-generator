@@ -27,7 +27,7 @@ The `feature-showcase` skill takes it from there and writes everything to `out/<
 | --- | --- |
 | `pnpm auth` | Saves a signed-in staging session to `.auth/staging.json` |
 | `pnpm tsx out/<slug>/capture.ts` | Replays a run's capture script |
-| `pnpm render <slug> --stills` | One still per scene, to `out/<slug>/stills/` |
+| `pnpm render <slug> --stills` | Intro, outro and one still per scene, to `out/<slug>/stills/` |
 | `pnpm render <slug>` | Renders `out/<slug>/demo.mp4` |
 | `pnpm page <slug>` | Builds `out/<slug>/index.html` from `article.md` |
 | `pnpm studio` | Opens Remotion Studio to work on the composition |
