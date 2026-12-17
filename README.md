@@ -40,7 +40,7 @@ How it fits together:
 
 1. **Slack app** (`slack/manifest.yml`): sends `reaction_added` events to the relay.
 2. **Relay** (`relay/`): a Cloudflare Worker that checks Slack's signature and the emoji, channel and user, then starts the workflow with a `repository_dispatch`.
-3. **Workflow** (`.github/workflows/showcase.yml`): saves the post with `pnpm fetch-slack`, runs the `feature-showcase` skill headlessly with Claude Code, publishes `index.html`, `demo.mp4` and `shots/` to the `gh-pages` branch, and DMs the result. Every run's files, including `run-notes.md` and the Claude transcript, are kept as a run artifact for 14 days.
+3. **Workflow** (`.github/workflows/showcase.yml`): saves the post with `pnpm fetch-slack`, runs the `feature-showcase` skill headlessly with Claude Code, publishes `index.html`, `demo.mp4` and `shots/` to the `gh-pages` branch, and DMs the result. When the repo is private, every run's files, including `run-notes.md` and the Claude transcript, are kept as a run artifact for 14 days. On a public repo they aren't kept, since anyone could download them.
 
 To test without Slack's trigger, run the workflow from the Actions tab with a message link (and optionally your Slack user ID to get the DM).
 

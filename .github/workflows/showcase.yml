@@ -164,8 +164,10 @@ jobs:
           fi
           pnpm notify-slack "$NOTIFY" "$text"
 
+      # Artifacts on a public repo are downloadable by anyone, and these hold the Claude
+      # transcript, the Slack post and staging screenshots, so keep them only when private.
       - name: Keep the run's files
-        if: always() && steps.slack.outputs.skip == 'false'
+        if: always() && steps.slack.outputs.skip == 'false' && github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: showcase-${{ github.run_id }}
