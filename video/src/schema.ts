@@ -6,6 +6,8 @@ const point = z.object({ x: z.number(), y: z.number() });
 export const sceneSchema = z.object({
   /** Path inside the run folder, e.g. "shots/02-select-all.png". */
   image: z.string(),
+  /** The same screen just after the action (the manifest step's `after`); the scene cuts to it right after the click. */
+  afterImage: z.string().optional(),
   caption: z.string().max(70),
   /** Where the cursor ends up, in screenshot viewport pixels. */
   cursor: z.object({ to: point, click: z.boolean().optional() }).optional(),

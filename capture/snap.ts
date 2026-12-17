@@ -25,6 +25,8 @@ export interface ManifestStep {
   /** What the cursor does to `focus` after this screenshot. */
   action: StepAction;
   hint?: string;
+  /** A screenshot taken just after the action, from `snapAfter()`. */
+  after?: string;
 }
 
 export interface Manifest {
@@ -39,6 +41,21 @@ export interface SnapOptions {
   hint?: string;
   /** Extra wait after the page settles, for animations. */
   settleMs?: number;
+  /**
+   * How to scroll before the shot. By default `focus` is scrolled into view only if it is
+   * off screen. Pass `{ block: "center" }` to place it, `{ to, block: "start" }` to scroll
+   * another element (say, the first of the rows you just changed) to the top of its
+   * scroll container instead, or `false` to leave the page as it is.
+   */
+  scroll?: false | { to?: Locator; block?: "start" | "center" | "end" | "nearest" };
+  /** Leave the mouse where the script put it, for example to keep a hover menu open. */
+  keepPointer?: boolean;
+}
+
+export interface AfterOptions {
+  settleMs?: number;
+  /** Defaults to true when the step's action is "hover", so the hover state stays visible. */
+  keepPointer?: boolean;
 }
 
 export interface CaptureOptions {
@@ -57,6 +74,7 @@ export interface CaptureOptions {
 export async function startCapture(options: CaptureOptions): Promise<{
   page: Page;
   snap: (name: string, snapOptions?: SnapOptions) => Promise<ManifestStep>;
+  snapAfter: (afterOptions?: AfterOptions) => Promise<ManifestStep>;
   finish: () => Promise<Manifest>;
 }> {
   const storageState = options.storageState ?? AUTH_STATE;
@@ -77,14 +95,28 @@ export async function startCapture(options: CaptureOptions): Promise<{
   const manifest: Manifest = { viewport: { ...VIEWPORT, scale: SCALE }, steps: [] };
   const manifestPath = join(options.outDir, "manifest.json");
 
-  async function snap(name: string, snapOptions: SnapOptions = {}): Promise<ManifestStep> {
+  async function settle(settleMs = 300, keepPointer = false) {
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(snapOptions.settleMs ?? 300);
+    // The script's own clicks leave the pointer over an element, which then shows a hover
+    // state that the video's cursor doesn't explain. Move it out of the viewport.
+    if (!keepPointer) await page.mouse.move(-10, -10);
+    await page.waitForTimeout(settleMs);
+  }
+
+  async function snap(name: string, snapOptions: SnapOptions = {}): Promise<ManifestStep> {
+    const { scroll } = snapOptions;
+    if (scroll) {
+      const target = scroll.to ?? snapOptions.focus;
+      if (!target) throw new Error(`snap("${name}"): scroll needs a "to" locator or a focus`);
+      await target.evaluate((el, block) => el.scrollIntoView({ block }), scroll.block ?? "nearest");
+    } else if (scroll === undefined && snapOptions.focus) {
+      await snapOptions.focus.scrollIntoViewIfNeeded();
+    }
+    await settle(snapOptions.settleMs, snapOptions.keepPointer);
 
     let focus: Box | null = null;
     if (snapOptions.focus) {
-      await snapOptions.focus.scrollIntoViewIfNeeded();
       const box = await snapOptions.focus.boundingBox();
       if (!box) throw new Error(`snap("${name}"): the focus element is not visible`);
       focus = {
@@ -111,10 +143,25 @@ export async function startCapture(options: CaptureOptions): Promise<{
     return step;
   }
 
+  /**
+   * Screenshots the result of the last snap's action, for the video to cut to right after
+   * the click. Use it when the next snap won't show that result where the viewer is
+   * looking: a ticked checkbox, a toggled switch, an opened menu.
+   */
+  async function snapAfter(afterOptions: AfterOptions = {}): Promise<ManifestStep> {
+    const step = manifest.steps.at(-1);
+    if (!step) throw new Error("snapAfter() needs a snap() before it");
+    await settle(afterOptions.settleMs, afterOptions.keepPointer ?? step.action === "hover");
+    step.after = step.image.replace(/\.png$/, "-after.png");
+    await page.screenshot({ path: join(options.outDir, step.after) });
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+    return step;
+  }
+
   async function finish(): Promise<Manifest> {
     await browser.close();
     return manifest;
   }
 
-  return { page, snap, finish };
+  return { page, snap, snapAfter, finish };
 }

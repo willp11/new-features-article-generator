@@ -11,6 +11,7 @@ Turn one Slack post into `out/<slug>/index.html`: a marketing article with an em
 
 - `.auth/staging.json` must exist. If it does not, ask the user to run `pnpm auth` (it opens a browser for them to sign in to staging). Never ask for or type a password.
 - `.env` must set `STAGING_URL`.
+- The Playwright MCP tools (`mcp__playwright__*`) come from `.mcp.json` in the folder Claude was started in. This repo has one, and so does `/Users/will/projects`. If the tools are missing, ask the user to restart Claude in this repo.
 - Never post, reply, react or send anything in Slack. Read only.
 
 ## 1. Brief → `out/<slug>/brief.json`
@@ -21,7 +22,7 @@ A Slack link looks like `https://<workspace>.slack.com/archives/C0123ABCD/p17344
 - Message timestamp = the digits after `p`, with a dot before the last 6: `1734400000.123456`.
 - If the link has `?thread_ts=…`, the message is a reply: read that thread and find the message by its timestamp.
 
-Read the message with `slack_read_thread` (channel ID and message timestamp). Replies in the thread can add detail, so read those too. For each image attached to the post, try `slack_read_file` and save it to `out/<slug>/slack/`. If images can't be fetched, ask the user to save them there and wait.
+Read the message with `slack_read_thread` (channel ID and message timestamp). Replies in the thread can add detail, so read those too. For each image attached to the post, call `slack_read_file` with its file ID. The result shows you the image and gives the path where Claude Code saved it (`[Image: source: …/tool-results/….png]`): copy that file to `out/<slug>/slack/1.png`, `2.png` and so on. Slack images are only a reference for exploring, so if one can't be fetched, carry on without it.
 
 Write `brief.json`:
 
@@ -57,13 +58,14 @@ Write a deterministic Playwright script that replays the path, using `capture/sn
 import { stagingUrl } from "../../capture/env.ts";
 import { startCapture } from "../../capture/snap.ts";
 
-const { page, snap, finish } = await startCapture({ outDir: "out/bulk-export", baseURL: stagingUrl() });
+const { page, snap, snapAfter, finish } = await startCapture({ outDir: "out/bulk-export", baseURL: stagingUrl() });
 await page.goto("/search?q=solar+panel+mounting");
 await snap("results", { hint: "Search results for a query" });
 
 const selectAll = page.getByRole("checkbox", { name: "Select all" });
 await snap("select-all", { focus: selectAll, action: "click", hint: "Select every result" });
 await selectAll.click();
+await snapAfter(); // the ticked checkbox, before the next step moves on
 // ...
 await finish();
 ```
@@ -71,6 +73,9 @@ await finish();
 Run it with `pnpm tsx out/<slug>/capture.ts`.
 
 - **Snap before the action.** Each snap shows the element about to be used. The video moves the cursor to `focus` and plays the click, and the next snap shows the result.
+- **Snap the result when the next snap won't show it.** If the click changes something small that the next snap scrolls away or moves on from, such as a ticked checkbox, a toggled switch or an opened menu, call `await snapAfter()` straight after the action. It saves `NN-name-after.png` and the video cuts to it just after the click.
+- **Scrolling.** `snap()` scrolls `focus` into view only if it is off screen. To control what's in view, pass `scroll`: `{ block: "center" }` to centre the focus, or `{ to: <locator>, block: "start" }` to scroll another element to the top of its scroll container, for example the first row you just changed so it stays in shot.
+- `snap()` moves the mouse out of the viewport before each shot, so the script's own clicks don't leave hover states behind. Pass `keepPointer: true` when the hover is the point, for example a tooltip.
 - Aim for 4–8 snaps: an overview, one per meaningful step, and the final result.
 - Open every screenshot with Read and check it. No spinners, skeletons, empty states, error toasts or cookie banners, and the right data on screen. Fix the script and rerun until every shot is clean.
 
@@ -81,10 +86,12 @@ Map `manifest.json` to `props.json`. The schema is `video/src/schema.ts`.
 - `title`: the feature name, at most 40 characters. `subtitle`: the value prop.
 - One scene per snap, with:
   - `image`: the snap's image path.
+  - `afterImage`: the step's `after` path, when it has one.
   - `caption`: at most 60 characters, sentence case, starting with a verb, saying what the viewer gains ("Select every result at once").
   - `cursor`: `{ "to": <centre of focus>, "click": <action is click> }`. Leave it out when there's no focus.
   - `zoom`: the focus box padded generously, about 16:9 and at least 800×450, so the zoom stays under about 2.4×. Leave it out for overview and result shots, which work best full frame.
-  - `durationInFrames`: 105 (3.5 s) for scenes with a click, 75–90 for scenes without. At 30fps the whole video should be 30–45 s.
+  - `durationInFrames`: 135–165 (4.5–5.5 s) for scenes with a click, so the result stays on screen after it, and 90–120 for scenes without. Give more time to screens with text to read.
+- At 30fps the intro and outro add 4.5 s, so 5–8 scenes make a 25–45 s video. If it comes out shorter, add a snap rather than stretching scenes past about 6 s.
 - `outro.cta`: for example "Available now in Search".
 
 Run `pnpm render <slug> --stills`. It writes `stills/intro.png`, one still per scene taken after the click, and `stills/outro.png`. Check that the title and CTA fit on their cards, then open each scene still and check:
@@ -115,7 +122,7 @@ Body, 300–500 words, in this structure:
 - `## Why it matters`: who benefits and when.
 - `## Get started`: where to find it.
 
-Embed 1–2 screenshots from `shots/` with markdown images.
+Embed 1–2 screenshots from `shots/` with markdown images. Full-frame shots are hard to read at article width, so crop them to the part that matters: add `#crop=x,y,width,height` to the image path, in viewport pixels like a zoom box, for example `![Ticking the new fields](shots/03-grants.png#crop=560,150,960,540)`. The scene's `zoom` box is usually a good crop.
 
 Claim only what the Slack post states or what you saw on staging. No numbers, customer names or roadmap promises that the post doesn't contain. Write in a plain, confident, specific voice, not hype.
 

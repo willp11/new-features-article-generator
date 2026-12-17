@@ -67,6 +67,17 @@ export const SceneView = ({
     : null;
 
   const opacity = interpolate(frame, [0, t.fadeIn], [0, 1], { extrapolateRight: "clamp" });
+  const afterOpacity = interpolate(frame, [t.afterIn, t.afterIn + t.afterFade], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const imageStyle = {
+    position: "absolute",
+    width: viewport.width,
+    height: viewport.height,
+    transformOrigin: "0 0",
+    transform: `scale(${base * z}) translate(${-ox}px, ${-oy}px)`,
+  } as const;
 
   return (
     <AbsoluteFill style={{ opacity }}>
@@ -90,16 +101,10 @@ export const SceneView = ({
           <div style={{ marginLeft: 24, width: 520, height: 24, borderRadius: 6, background: "#ffffff", border: `1px solid ${theme.line}` }} />
         </div>
         <div style={{ position: "relative", width: FRAME_WIDTH, height: contentHeight, overflow: "hidden" }}>
-          <Img
-            src={staticFile(scene.image)}
-            style={{
-              position: "absolute",
-              width: viewport.width,
-              height: viewport.height,
-              transformOrigin: "0 0",
-              transform: `scale(${base * z}) translate(${-ox}px, ${-oy}px)`,
-            }}
-          />
+          <Img src={staticFile(scene.image)} style={imageStyle} />
+          {scene.afterImage ? (
+            <Img src={staticFile(scene.afterImage)} style={{ ...imageStyle, opacity: afterOpacity }} />
+          ) : null}
         </div>
       </div>
       {cursorAt ? <Cursor x={cursorAt.x} y={cursorAt.y} clickAt={scene.cursor?.click ? t.click : null} /> : null}

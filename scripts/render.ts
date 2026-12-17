@@ -22,7 +22,9 @@ if (!parsed.success) {
   process.exit(1);
 }
 const props = parsed.data;
-const missing = props.scenes.map((s) => s.image).filter((image) => !existsSync(join(dir, image)));
+const missing = props.scenes
+  .flatMap((s) => (s.afterImage ? [s.image, s.afterImage] : [s.image]))
+  .filter((image) => !existsSync(join(dir, image)));
 if (missing.length) {
   console.error(`Missing images in ${dir}: ${missing.join(", ")}`);
   process.exit(1);

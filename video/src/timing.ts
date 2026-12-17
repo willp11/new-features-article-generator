@@ -7,7 +7,7 @@ export const INTRO_FRAMES = 60;
 export const OUTRO_FRAMES = 75;
 
 /** Within a scene: when the zoom, cursor move and click happen. */
-export const SCENE_TIMING = { fadeIn: 8, zoomStart: 6, cursorStart: 20, cursorEnd: 50, click: 54, captionIn: 10 };
+export const SCENE_TIMING = { fadeIn: 8, zoomStart: 6, cursorStart: 20, cursorEnd: 50, click: 54, afterIn: 58, afterFade: 6, captionIn: 10 };
 
 export function sceneStarts(props: FeatureDemoProps): number[] {
   let t = INTRO_FRAMES;
