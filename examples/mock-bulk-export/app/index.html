@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search · Mock app</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #101828; background: #f6f7f9; }
+  .nav { height: 64px; background: #0b1b3a; color: #fff; display: flex; align-items: center; padding: 0 32px; gap: 40px; }
+  .nav b { font-size: 22px; letter-spacing: -.5px; }
+  .nav span { opacity: .7; font-size: 15px; }
+  .nav span.on { opacity: 1; font-weight: 600; }
+  main { padding: 32px 48px; }
+  .search { display: flex; gap: 12px; }
+  .search input { flex: 1; font-size: 18px; padding: 14px 18px; border: 1px solid #d0d5dd; border-radius: 10px; }
+  .search button { font-size: 16px; padding: 0 28px; border-radius: 10px; border: 0; background: #1f4aa8; color: #fff; font-weight: 600; }
+  .bar { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 12px; }
+  .bar .count { color: #475467; font-size: 16px; }
+  .export { font-size: 16px; padding: 10px 20px; border-radius: 10px; border: 1px solid #1f4aa8; background: #fff; color: #1f4aa8; font-weight: 600; }
+  .export:disabled { opacity: .4; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
+  th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid #eaecf0; font-size: 15px; }
+  th { background: #f9fafb; color: #475467; font-weight: 600; }
+  td.score { color: #1f4aa8; font-weight: 600; }
+  tr.sel td { background: #eef4ff; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(16,24,40,.45); display: none; align-items: center; justify-content: center; }
+  .modal { background: #fff; width: 520px; border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .modal h2 { margin: 0 0 8px; font-size: 22px; }
+  .modal p { color: #475467; margin: 0 0 20px; }
+  .modal label { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border: 1px solid #d0d5dd; border-radius: 10px; margin-bottom: 10px; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .modal .actions button { font-size: 16px; padding: 10px 20px; border-radius: 10px; border: 1px solid #d0d5dd; background: #fff; }
+  .modal .actions .primary { background: #1f4aa8; color: #fff; border-color: #1f4aa8; font-weight: 600; }
+  .toast { position: fixed; right: 32px; bottom: 32px; background: #0b1b3a; color: #fff; padding: 16px 22px; border-radius: 12px; display: none; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="nav"><b>Mock app</b><span class="on">Search</span><span>Projects</span><span>Reports</span></div>
+<main>
+  <div class="search"><input value="solar panel mounting bracket" aria-label="Search query"><button>Search</button></div>
+  <div class="bar"><span class="count">24 results</span><button class="export" disabled>Export</button></div>
+  <table>
+    <thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Publication</th><th>Title</th><th>Assignee</th><th>Relevance</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<div class="modal-bg" role="dialog" aria-label="Export results">
+  <div class="modal">
+    <h2>Export 24 results</h2>
+    <p>Choose a format. The file includes titles, abstracts and relevance scores.</p>
+    <label><input type="radio" name="fmt" checked> CSV</label>
+    <label><input type="radio" name="fmt"> Excel (.xlsx)</label>
+    <div class="actions"><button>Cancel</button><button class="primary">Download</button></div>
+  </div>
+</div>
+<div class="toast">Export ready: search-results.csv</div>
+<script>
+  const rows = [
+    ["US 11,234,567 B2", "Adjustable mounting bracket for photovoltaic modules", "Sunrail Inc.", "0.94"],
+    ["EP 3 456 789 A1", "Clamp assembly for solar panel frames", "Helios GmbH", "0.91"],
+    ["US 2023/0123456 A1", "Rail-less mounting system for rooftop arrays", "Brightmount LLC", "0.89"],
+    ["WO 2022/098765 A1", "Tilt bracket with integrated grounding", "Voltframe Ltd.", "0.87"],
+    ["US 10,987,654 B1", "Ballasted support for flat roof solar modules", "Roofline Energy", "0.85"],
+    ["CN 114567890 A", "Quick-release panel mount", "Sunwise Co.", "0.83"],
+    ["US 11,111,222 B2", "Wind-resistant bracket for PV installations", "Gale Systems", "0.81"],
+    ["JP 2021-123456 A", "Height-adjustable solar mounting foot", "Hikari Corp.", "0.79"],
+  ];
+  const body = document.getElementById("rows");
+  for (const r of rows) {
+    body.insertAdjacentHTML("beforeend", `<tr><td><input type="checkbox" aria-label="Select ${r[0]}"></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="score">${r[3]}</td></tr>`);
+  }
+  const all = document.querySelector('[aria-label="Select all"]');
+  const exportBtn = document.querySelector(".export");
+  const modal = document.querySelector(".modal-bg");
+  all.addEventListener("change", () => {
+    document.querySelectorAll("#rows input").forEach((c) => (c.checked = all.checked));
+    document.querySelectorAll("#rows tr").forEach((tr) => tr.classList.toggle("sel", all.checked));
+    exportBtn.disabled = !all.checked;
+    exportBtn.textContent = all.checked ? "Export 24 selected" : "Export";
+  });
+  exportBtn.addEventListener("click", () => (modal.style.display = "flex"));
+  document.querySelector(".primary").addEventListener("click", () => {
+    modal.style.display = "none";
+    document.querySelector(".toast").style.display = "block";
+  });
+</script>
+</body>
+</html>

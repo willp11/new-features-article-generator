@@ -1,0 +1,30 @@
+{
+  "title": "Bulk export",
+  "subtitle": "Every search result, in one file",
+  "scenes": [
+    { "image": "shots/01-results.png", "caption": "Start from any search", "durationInFrames": 75 },
+    {
+      "image": "shots/02-select-all.png",
+      "caption": "Select every result at once",
+      "cursor": { "to": { "x": 79, "y": 253 }, "click": true },
+      "zoom": { "x": 0, "y": 0, "width": 800, "height": 450 },
+      "durationInFrames": 105
+    },
+    {
+      "image": "shots/03-export.png",
+      "caption": "Export the whole selection",
+      "cursor": { "to": { "x": 1780, "y": 195 }, "click": true },
+      "zoom": { "x": 1120, "y": 0, "width": 800, "height": 450 },
+      "durationInFrames": 105
+    },
+    {
+      "image": "shots/04-download.png",
+      "caption": "Pick CSV or Excel and download",
+      "cursor": { "to": { "x": 1133, "y": 644 }, "click": true },
+      "zoom": { "x": 560, "y": 300, "width": 800, "height": 450 },
+      "durationInFrames": 105
+    },
+    { "image": "shots/05-done.png", "caption": "Your file is ready", "durationInFrames": 90 }
+  ],
+  "outro": { "cta": "Available now in Search" }
+}
