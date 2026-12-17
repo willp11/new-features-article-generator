@@ -7,7 +7,9 @@
     "studio": "remotion studio video/index.ts",
     "render": "tsx scripts/render.ts",
     "page": "tsx scripts/build-page.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "fetch-slack": "tsx scripts/fetch-slack.ts",
+    "notify-slack": "tsx scripts/notify-slack.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",

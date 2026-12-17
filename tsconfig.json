@@ -8,7 +8,16 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["capture", "scripts", "video", "examples", "remotion.config.ts"]
+  "include": [
+    "capture",
+    "scripts",
+    "video",
+    "examples",
+    "remotion.config.ts",
+    "relay"
+  ]
 }
