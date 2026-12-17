@@ -70,7 +70,7 @@ Do these in order: the relay needs the Slack app's signing secret, and Slack che
    | `ANTHROPIC_API_KEY` | secret | API key for the Claude Code run |
    | `SLACK_BOT_TOKEN` | secret | The Bot User OAuth Token from step 1 |
    | `STAGING_AUTH_STATE` | secret | The contents of `.auth/staging.json` |
-   | `STAGING_URL` | variable | e.g. `https://search.clerq-ip.xyz` |
+   | `STAGING_URL` | variable | the staging base URL, e.g. `https://staging.example.com` |
    | `CLAUDE_MODEL` | variable, optional | Defaults to `opus` |
 
    ```bash

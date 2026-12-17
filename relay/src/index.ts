@@ -12,7 +12,7 @@ export interface Env {
   GITHUB_REPO: string;
   /** Channel ID of #new-features. */
   CHANNEL_ID: string;
-  /** Emoji name without colons, e.g. clapper. */
+  /** Comma-separated emoji names without colons, e.g. clapper,film-slate. */
   TRIGGER_EMOJI: string;
   /** Comma-separated Slack user IDs allowed to start a run. Empty means anyone in the channel. */
   ALLOWED_USERS?: string;
@@ -34,6 +34,10 @@ interface Context {
 }
 
 const FIVE_MINUTES = 5 * 60;
+
+function list(value: string | undefined): string[] {
+  return (value ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+}
 
 async function hmacHex(secret: string, message: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -74,6 +78,7 @@ async function startShowcase(env: Env, event: ReactionAdded): Promise<void> {
     }),
   });
   if (!response.ok) console.error(`repository_dispatch failed: ${response.status} ${await response.text()}`);
+  else console.log(`Started a showcase for ${event.item.channel}/${event.item.ts}, requested by ${event.user}`);
 }
 
 export default {
@@ -92,14 +97,19 @@ export default {
 
     if (payload.type === "event_callback" && payload.event.type === "reaction_added") {
       const event = payload.event as ReactionAdded;
-      const allowed = (env.ALLOWED_USERS ?? "").split(",").map((u) => u.trim()).filter(Boolean);
-      if (
-        event.reaction === env.TRIGGER_EMOJI &&
-        event.item.type === "message" &&
-        event.item.channel === env.CHANNEL_ID &&
-        event.item.ts &&
-        (allowed.length === 0 || allowed.includes(event.user))
-      ) {
+      const allowed = list(env.ALLOWED_USERS);
+      const ignoredBecause = !list(env.TRIGGER_EMOJI).includes(event.reaction)
+        ? "emoji"
+        : event.item.type !== "message" || !event.item.ts
+          ? "not a message"
+          : event.item.channel !== env.CHANNEL_ID
+            ? "channel"
+            : allowed.length > 0 && !allowed.includes(event.user)
+              ? "user not allowed"
+              : undefined;
+      if (ignoredBecause) {
+        console.log(`Ignored :${event.reaction}: from ${event.user} in ${event.item.channel} (${ignoredBecause})`);
+      } else {
         ctx.waitUntil(startShowcase(env, event));
       }
     }
