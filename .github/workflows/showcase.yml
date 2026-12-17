@@ -75,7 +75,7 @@ jobs:
         if: steps.slack.outputs.skip == 'false'
         env:
           STAGING_AUTH_STATE: ${{ secrets.STAGING_AUTH_STATE }}
-          STAGING_URL: ${{ vars.STAGING_URL }}
+          STAGING_URL: ${{ secrets.STAGING_URL }}
         run: |
           mkdir -p .auth
           printf '%s' "$STAGING_AUTH_STATE" > .auth/staging.json
